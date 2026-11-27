@@ -1,0 +1,49 @@
+name: Grid
+
+on:
+  workflow_dispatch:
+    inputs:
+      interval:
+        description: "Timeframe"
+        default: "1h"
+      years:
+        description: "Years of history"
+        default: "3"
+      risk:
+        description: "Risk % per trade"
+        default: "0.25"
+      lev:
+        description: "Leverage"
+        default: "10"
+      tps:
+        description: "TP values in R"
+        default: "2,3,4"
+      atrs:
+        description: "ATR stop multipliers"
+        default: "1.5,2,3"
+
+jobs:
+  grid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy requests
+      - name: Run grid
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: >
+          python grid.py
+          --interval "${{ inputs.interval }}"
+          --years "${{ inputs.years }}"
+          --risk "${{ inputs.risk }}"
+          --lev "${{ inputs.lev }}"
+          --tps "${{ inputs.tps }}"
+          --atrs "${{ inputs.atrs }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grid-results
+          path: out/
