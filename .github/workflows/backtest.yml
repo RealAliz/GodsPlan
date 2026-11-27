@@ -1,0 +1,49 @@
+name: Backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      interval:
+        description: "Timeframe (1h / 4h / 1d)"
+        default: "4h"
+      years:
+        description: "Years of history"
+        default: "3"
+      risk:
+        description: "Risk % per trade"
+        default: "1"
+      lev:
+        description: "Leverage"
+        default: "3"
+      rr:
+        description: "Take profit in R"
+        default: "2"
+      symbols:
+        description: "Comma separated"
+        default: "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT"
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pandas numpy requests
+      - name: Run backtest
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: >
+          python backtest.py
+          --interval "${{ inputs.interval }}"
+          --years "${{ inputs.years }}"
+          --risk "${{ inputs.risk }}"
+          --lev "${{ inputs.lev }}"
+          --rr "${{ inputs.rr }}"
+          --symbols "${{ inputs.symbols }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backtest-results
+          path: out/
